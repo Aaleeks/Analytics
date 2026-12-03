@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\AnalyticKey;
+use App\Services\AnalyticRecorder;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -80,7 +82,7 @@ class Exception extends Model
                 ];
             }
 
-            return static::query()->create([
+            $exceptionRecord = static::query()->create([
                 'user_id' => auth()->id(),
                 'exception_class' => $throwable::class,
                 'message' => $throwable->getMessage() !== '' ? $throwable->getMessage() : class_basename($throwable),
@@ -93,6 +95,16 @@ class Exception extends Model
                 'ip_address' => $request instanceof Request ? $request->ip() : null,
                 'context' => array_filter(array_merge($requestContext, $extraContext), fn (mixed $value): bool => $value !== [] && $value !== null),
             ]);
+
+            app(AnalyticRecorder::class)->record(
+                key: AnalyticKey::ExceptionRecorded,
+                metadata: [
+                    'exception_id' => $exceptionRecord->id,
+                    'exception_class' => $exceptionRecord->exception_class,
+                ],
+            );
+
+            return $exceptionRecord;
         } catch (Throwable) {
             return null;
         }

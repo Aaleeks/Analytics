@@ -18,9 +18,10 @@ class ProductFunnelChart extends ChartWidget
         $keys = array_map(fn (AnalyticKey $key): string => $key->value, $steps);
 
         $counts = Analytic::query()
-            ->selectRaw('`key`, COUNT(*) as aggregate')
             ->whereIn('key', $keys)
             ->groupBy('key')
+            ->select('key')
+            ->selectRaw('COUNT(*) as aggregate')
             ->pluck('aggregate', 'key');
 
         return [

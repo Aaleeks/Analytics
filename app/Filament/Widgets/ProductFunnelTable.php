@@ -3,6 +3,7 @@
 namespace App\Filament\Widgets;
 
 use App\Enums\AnalyticKey;
+use App\Models\Analytic;
 use App\Models\Product;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -44,6 +45,13 @@ class ProductFunnelTable extends TableWidget
                     ->label('Precio')
                     ->money('EUR')
                     ->sortable(),
+                TextColumn::make('search_appearances_count')
+                    ->label('0. En búsquedas')
+                    ->numeric()
+                    ->state(fn (Product $record): int => Analytic::query()
+                        ->where('key', AnalyticKey::ProductSearched->value)
+                        ->whereJsonContains('metadata->product_ids', $record->id)
+                        ->count()),
                 TextColumn::make('views_count')
                     ->label('1. Vistas')
                     ->numeric()

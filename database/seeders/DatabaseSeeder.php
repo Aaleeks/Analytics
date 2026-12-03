@@ -62,10 +62,13 @@ class DatabaseSeeder extends Seeder
         $products = collect($catalog)->map(function (array $item, int $index) use ($categories): Product {
             $category = $categories->get($item['category']);
 
+            $slug = Str::slug($item['name']);
+
             return Product::query()->create([
                 'category_id' => $category->id,
                 'name' => $item['name'],
-                'slug' => Str::slug($item['name']),
+                'slug' => $slug,
+                'image_url' => "/images/products/{$slug}.svg",
                 'sku' => sprintf('NVS-%04d', $index + 1),
                 'brand' => $item['brand'],
                 'description' => "{$item['name']} de {$item['brand']}, diseñado para ofrecer máximo rendimiento y fiabilidad en el día a día.",
